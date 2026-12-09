@@ -11,9 +11,9 @@ $(BIN_DIR)/secure-initramfs.cpio.gz: secure-initramfs
 	@echo "#### Injecting keys into secure-initramfs"
 	@{ \
 		set -e; \
-		IMG_GEN_DIR=$$(find $(BUILD_DIR_BASE)/hostpkg -maxdepth 1 -type d -name "imagegenerator-*" | head -n 1); \
+		IMG_GEN_DIR=$$(find $(BUILD_DIR) -maxdepth 1 -type d -name "imagegenerator-*" | head -n 1); \
 		if [ -z "$$IMG_GEN_DIR" ]; then \
-			echo "ERROR: imagegenerator directory not found in $(BUILD_DIR_BASE)/hostpkg"; \
+			echo "ERROR: imagegenerator directory not found in $(BUILD_DIR)"; \
 			exit 1; \
 		fi; \
 		echo "Using imagegenerator at: $$IMG_GEN_DIR"; \
@@ -246,8 +246,8 @@ endef
 define Build/build-fullimage
 	@echo "Building fullimage for $(1) with binman"
 	cp -vf imagegenerator/configs/binman/binman-fullimage.dts $(IMG_GEN_DIR)/build/
-	cp -vf imagegenerator/scripts/gen_binman_fullimage.sh $(IMG_GEN_DIR)/scripts/
-	cd $(IMG_GEN_DIR) && ./scripts/gen_binman_fullimage.sh
+	cp -vf imagegenerator/scripts/gen_binman_fullimage.sh $(IMG_GEN_DIR)/build/scripts/
+	cd $(IMG_GEN_DIR) && ./build/scripts/gen_binman_fullimage.sh
 	cp -vf $(IMG_GEN_DIR)/build/fullimage.itb $(KDIR)/tmp/$(DEVICE_IMG_PREFIX)-$(1)-fullimage.itb
 	cp -vf $(IMG_GEN_DIR)/build/fullimage.itb $(BIN_DIR)/$(DEVICE_IMG_PREFIX)-$(1)-fullimage.itb
 endef
@@ -310,8 +310,8 @@ define Build/build-fullimage
 	$(if $(findstring 10g,$(1)),@echo "Skipping fullimage for $(1) (10g target)",\
 	@echo "Building fullimage for $(1) with binman" && \
 	cp -vf imagegenerator/configs/binman/binman-fullimage.dts $(IMG_GEN_DIR)/build/ && \
-	cp -vf imagegenerator/scripts/gen_binman_fullimage.sh $(IMG_GEN_DIR)/scripts/ && \
-	cd $(IMG_GEN_DIR) && ./scripts/gen_binman_fullimage.sh && \
+	cp -vf imagegenerator/scripts/gen_binman_fullimage.sh $(IMG_GEN_DIR)/build/scripts/ && \
+	cd $(IMG_GEN_DIR) && ./build/scripts/gen_binman_fullimage.sh && \
 	cp -vf $(IMG_GEN_DIR)/build/fullimage.itb $(KDIR)/tmp/$(DEVICE_IMG_PREFIX)-$(1)-fullimage.itb && \
 	cp -vf $(IMG_GEN_DIR)/build/fullimage.itb $(BIN_DIR)/$(DEVICE_IMG_PREFIX)-$(1)-fullimage.itb)
 endef
@@ -428,7 +428,7 @@ define Device/LGM_GENERIC
   UIMAGE_NAME:=$(if $(UIMAGE_NAME),LGM-$(UIMAGE_NAME))
   ARTIFACT/update_script.itb := update-script
   ARTIFACTS += update_script.itb
-  IMG_GEN_DIR := $$(wildcard $$(BUILD_DIR_BASE)/hostpkg/imagegenerator-*)
+  IMG_GEN_DIR := $$(wildcard $$(BUILD_DIR)/imagegenerator-*)
 endef
 
 # Device/SWUPDATE_INIT - Generates a SWUpdate (.swu) image image for a board.
